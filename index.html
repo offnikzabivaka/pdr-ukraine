@@ -3,91 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ПДР Украины</title>
+  <title>ПДР України</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="app/data/hsc.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #17212b);
-      --card: var(--tg-theme-secondary-bg-color, #232e3c);
-      --text: var(--tg-theme-text-color, #f5f5f5);
-      --hint: var(--tg-theme-hint-color, #8b9bb0);
-      --btn: var(--tg-theme-button-color, #2ea6ff);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --bg: #191918;
+      --surface: #23221f;
+      --surface-hover: #2b2a26;
+      --border: #34332e;
+      --text: #eceae4;
+      --muted: #9a968c;
+      --accent: #d97757;
+      --accent-hover: #e08567;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.12);
+      --green-border: rgba(74, 222, 128, 0.35);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --red-border: rgba(248, 113, 113, 0.35);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 540px; margin: 0 auto; }
     .hidden { display: none !important; }
-    h2 { margin: 0 0 16px; font-size: 20px; }
-    .sub { color: var(--hint); font-size: 13px; margin: -10px 0 18px; }
-    .menu-btn {
-      width: 100%; padding: 16px; margin-bottom: 12px; border: none; border-radius: 12px;
-      background: var(--btn); color: var(--btn-text); font-size: 16px; font-weight: 600; cursor: pointer;
+
+    .header { margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(217, 119, 87, 0.12);
+      border: 1px solid rgba(217, 119, 87, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
-    .menu-btn.secondary { background: var(--card); color: var(--text); border: 1px solid #354457; }
-    .menu-btn.danger { background: #3b2326; color: #ff6b6b; }
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 600;
+    h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
-    .exit-btn { background: none; border: none; color: var(--hint); font-size: 14px; cursor: pointer; padding: 0; }
-    .q-img { width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; margin-bottom: 12px; background: #0f161e; }
-    .q-text { font-size: 16px; line-height: 1.45; margin-bottom: 16px; font-weight: 500; }
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-primary:active { transform: scale(0.99); background: var(--accent-hover); }
+    .btn-title { font-size: 16px; font-weight: 600; display: block; }
+    .btn-desc { font-size: 12.5px; opacity: 0.88; display: block; margin-top: 2px; }
+    .btn-arrow { font-size: 18px; opacity: 0.9; }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      transition: background 0.15s;
+    }
+    .btn-secondary:active { background: var(--surface-hover); }
+    .pill-count {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .row-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      min-height: 24px;
+    }
+    .toast-msg { font-size: 12.5px; color: var(--accent); }
+    .link-danger {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-left: auto;
+    }
+    .link-danger.confirm { color: var(--red); font-weight: 500; }
+
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .lb-title { font-size: 15px; font-weight: 600; }
+    .lb-legend { display: flex; gap: 10px; font-size: 12px; color: var(--muted); align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .refresh-btn {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .lb-row:first-child { border-top: none; padding-top: 4px; }
+    .lb-row:last-child { padding-bottom: 2px; }
+    .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lb-rank {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-hover);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lb-rank.top { color: var(--accent); background: rgba(217, 119, 87, 0.14); }
+    .lb-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .me-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-hover);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .lb-scores { display: flex; gap: 6px; flex-shrink: 0; }
+    .score-pass {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      min-width: 34px;
+      text-align: center;
+    }
+    .score-fail {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      min-width: 34px;
+      text-align: center;
+    }
+    .lb-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .exit-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .progress-segments {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 16px;
+    }
+    .seg {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .seg.active { background: var(--accent); }
+    .seg.ok { background: var(--green); }
+    .seg.bad { background: var(--red); }
+
+    .q-img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #121211;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
     .opt-btn {
-      width: 100%; text-align: left; padding: 14px; margin-bottom: 10px; border-radius: 10px;
-      background: var(--card); color: var(--text); border: 1px solid #354457; font-size: 15px; line-height: 1.35; cursor: pointer;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      text-align: left;
+      font-size: 14.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .opt-btn.correct { background: #1e4620; border-color: #4caf50; color: #c8e6c9; }
-    .opt-btn.wrong { background: #4a1c1c; border-color: #f44336; color: #ffcdd2; }
+    .opt-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--muted);
+    }
+    .opt-btn.correct { background: var(--green-bg); border-color: var(--green-border); }
+    .opt-btn.correct .opt-num { background: var(--green); color: #111; border-color: var(--green); }
+    .opt-btn.wrong { background: var(--red-bg); border-color: var(--red-border); }
+    .opt-btn.wrong .opt-num { background: var(--red); color: #111; border-color: var(--red); }
+
     .explanation {
-      background: var(--card); border-left: 4px solid var(--btn); padding: 12px;
-      border-radius: 8px; margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #d6d3cb;
     }
-    .result-box { background: var(--card); padding: 24px 18px; border-radius: 14px; text-align: center; }
+    .next-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 22px 16px;
+    }
+    .result-icon { font-size: 36px; margin-bottom: 8px; }
+    .result-title { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+    .result-desc { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+    .sync-badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
+<div class="container">
 
   <div id="screen-menu">
-    <h2>Тренажёр ПДР Украины</h2>
-    <div class="sub" id="db-info">Загрузка базы...</div>
-    <button class="menu-btn" onclick="startQuiz('exam')">📝 Экзамен как в СЦ (20 вопросов)</button>
-    <button class="menu-btn secondary" id="btn-mistakes" onclick="startQuiz('mistakes')">🛠 Работа над ошибками (0)</button>
-    <button class="menu-btn danger" id="btn-reset" onclick="resetMistakes()">🗑 Сбросить ошибки</button>
+    <div class="header">
+      <span class="badge" id="db-badge">Категория B</span>
+      <h1>Тренажёр ПДР Украины</h1>
+      <p class="subtitle">Официальные вопросы ГСЦ МВД</p>
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz('exam')">
+      <span>
+        <span class="btn-title">Экзамен как в СЦ</span>
+        <span class="btn-desc">20 вопросов • 20 минут • максимум 2 ошибки</span>
+      </span>
+      <span class="btn-arrow">→</span>
+    </button>
+
+    <button class="btn-secondary" onclick="startQuiz('mistakes')">
+      <span>
+        <span class="btn-title" style="font-size:15px;">Работа над ошибками</span>
+        <span class="btn-desc" style="color:var(--muted);">Все накопленные неверные вопросы</span>
+      </span>
+      <span class="pill-count" id="mistakes-count">0</span>
+    </button>
+
+    <div class="row-actions">
+      <span class="toast-msg" id="menu-toast"></span>
+      <button class="link-danger" id="btn-reset" onclick="resetMistakes()">Сбросить ошибки</button>
+    </div>
+
+    <div class="card">
+      <div class="lb-header">
+        <span class="lb-title">Общая статистика экзаменов</span>
+        <div class="lb-legend">
+          <span><i class="dot" style="background:var(--green)"></i>сдал</span>
+          <span><i class="dot" style="background:var(--red)"></i>нет</span>
+          <button class="refresh-btn" onclick="loadLeaderboard('lb-menu')">↻</button>
+        </div>
+      </div>
+      <div id="lb-menu"><div class="lb-empty">Загрузка рейтинга...</div></div>
+    </div>
   </div>
 
   <div id="screen-quiz" class="hidden">
-    <div class="top-bar">
-      <button class="exit-btn" onclick="showMenu()">✕ Выход</button>
+    <div class="quiz-top">
+      <button class="exit-btn" onclick="showMenu()">✕ Выйти</button>
       <span id="stat-progress">1 / 20</span>
-      <span id="stat-errors">Ошибок: 0/2</span>
-      <span id="stat-timer">20:00</span>
+      <span id="stat-errors" style="color:var(--muted);">Ошибок: 0/2</span>
+      <span id="stat-timer" style="font-variant-numeric:tabular-nums;">20:00</span>
     </div>
+    <div class="progress-segments" id="progress-bar"></div>
+
     <img id="q-image" class="q-img hidden" src="" alt="" onerror="this.classList.add('hidden')" />
     <div id="q-text" class="q-text"></div>
     <div id="options-list"></div>
     <div id="explanation-box" class="explanation hidden"></div>
-    <button id="btn-next" class="menu-btn hidden" style="margin-top: 14px;" onclick="nextQuestion()">Дальше →</button>
+    <button id="btn-next" class="next-btn hidden" onclick="nextQuestion()">Следующий вопрос →</button>
   </div>
 
   <div id="screen-result" class="hidden">
-    <div class="result-box">
-      <h2 id="res-title"></h2>
-      <p id="res-desc" style="line-height: 1.5; margin-bottom: 20px;"></p>
-      <button class="menu-btn" onclick="showMenu()">В главное меню</button>
+    <div class="card result-hero">
+      <div class="result-icon" id="res-icon">🎉</div>
+      <h2 class="result-title" id="res-title">Экзамен сдан</h2>
+      <p class="result-desc" id="res-desc"></p>
+      <div class="sync-badge" id="sync-status">Сохранение в общую статистику...</div>
     </div>
+
+    <div class="card">
+      <div class="lb-header">
+        <span class="lb-title">Общая статистика</span>
+        <div class="lb-legend">
+          <span><i class="dot" style="background:var(--green)"></i>сдал</span>
+          <span><i class="dot" style="background:var(--red)"></i>нет</span>
+        </div>
+      </div>
+      <div id="lb-result"><div class="lb-empty">Обновление...</div></div>
+    </div>
+
+    <button class="btn-primary" style="justify-content:center; text-align:center;" onclick="showMenu()">
+      <span class="btn-title">В главное меню</span>
+    </button>
   </div>
 
-<script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+</div>
 
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbxdM6yF6nUw-YL3n16bCTwse6BfwBreriMLnEV28QIgCBIw-FPBRu6z9eACQ50-Hj1_8w/exec";
+
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor("#191918");
+    if (tg.setBackgroundColor) tg.setBackgroundColor("#191918");
+  }
+
+  function getCurrentUser() {
+    const u = tg?.initDataUnsafe?.user;
+    if (u && u.id) {
+      const name = u.username ? `@${u.username}` : (u.first_name || `ID ${u.id}`);
+      return { id: String(u.id), name };
+    }
+    let guestId = localStorage.getItem("pdr_guest_id");
+    if (!guestId) {
+      guestId = "web_" + Math.random().toString(36).slice(2, 9);
+      localStorage.setItem("pdr_guest_id", guestId);
+    }
+    return { id: guestId, name: "Гость (браузер)" };
+  }
+
+  const currentUser = getCurrentUser();
   const STORAGE_KEY = "pdr_ua_mistakes_v1";
   const allQuestions = window.HSC?.list || [];
   const questionMap = new Map(allQuestions.map(q => [q.id, q]));
 
   let mode = "exam";
   let quizList = [];
+  let segStates = [];
   let idx = 0;
   let errors = 0;
   let answered = false;
@@ -113,10 +476,82 @@
     saveMistakeIds(getMistakeIds().filter(item => item !== id));
   }
 
+  function showToast(msg) {
+    const el = document.getElementById("menu-toast");
+    el.innerText = msg;
+    setTimeout(() => { if (el.innerText === msg) el.innerText = ""; }, 2500);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function renderLeaderboard(containerId, list) {
+    const el = document.getElementById(containerId);
+    if (!list || !list.length) {
+      el.innerHTML = `<div class="lb-empty">Пока никто не завершил экзамен</div>`;
+      return;
+    }
+    el.innerHTML = list.map((item, i) => {
+      const isMe = String(item.id) === currentUser.id;
+      const rankClass = i < 3 ? "lb-rank top" : "lb-rank";
+      return `
+        <div class="lb-row">
+          <div class="lb-left">
+            <span class="${rankClass}">${i + 1}</span>
+            <span class="lb-name">${escapeHtml(item.name)}${isMe ? '<span class="me-tag">вы</span>' : ''}</span>
+          </div>
+          <div class="lb-scores">
+            <span class="score-pass" title="Сдано">${item.passed}</span>
+            <span class="score-fail" title="Не сдано">${item.failed}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function loadLeaderboard(containerId) {
+    const el = document.getElementById(containerId);
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if (data.ok) renderLeaderboard(containerId, data.leaderboard);
+    } catch {
+      el.innerHTML = `<div class="lb-empty">Не удалось загрузить рейтинг</div>`;
+    }
+  }
+
+  async function sendExamResult(isPassed) {
+    const badge = document.getElementById("sync-status");
+    badge.innerText = "Сохранение в общую статистику...";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          userId: currentUser.id,
+          username: currentUser.name,
+          passed: isPassed
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        badge.innerText = "✓ Результат записан в таблицу";
+        renderLeaderboard("lb-result", data.leaderboard);
+      } else {
+        badge.innerText = "Ошибка записи в таблицу";
+      }
+    } catch {
+      badge.innerText = "Нет связи с таблицей";
+    }
+  }
+
   function updateMenuStats() {
-    document.getElementById("db-info").innerText = `Категория B • Вопросов в базе: ${allQuestions.length}`;
+    document.getElementById("db-badge").innerText = `Категория B • ${allQuestions.length} вопросов`;
     const valid = getMistakeIds().filter(id => questionMap.has(id));
-    document.getElementById("btn-mistakes").innerText = `🛠 Работа над ошибками (${valid.length})`;
+    document.getElementById("mistakes-count").innerText = valid.length;
   }
 
   function shuffle(arr) {
@@ -159,6 +594,7 @@
     document.getElementById("screen-result").classList.add("hidden");
     document.getElementById("screen-menu").classList.remove("hidden");
     updateMenuStats();
+    loadLeaderboard("lb-menu");
   }
 
   function startQuiz(selectedMode) {
@@ -167,11 +603,15 @@
       ? buildExamQuestions()
       : shuffle(getMistakeIds().map(id => questionMap.get(id)).filter(Boolean));
 
-    if (!quizList.length) return;
+    if (!quizList.length) {
+      showToast(mode === "exam" ? "База вопросов не загружена" : "Список ошибок пока пуст");
+      return;
+    }
 
     idx = 0;
     errors = 0;
     timeLeft = 20 * 60;
+    segStates = new Array(quizList.length).fill("");
 
     document.getElementById("screen-menu").classList.add("hidden");
     document.getElementById("screen-result").classList.add("hidden");
@@ -198,8 +638,18 @@
       const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
       const s = String(timeLeft % 60).padStart(2, "0");
       document.getElementById("stat-timer").innerText = `${m}:${s}`;
-      if (timeLeft <= 0) finishQuiz(false, "Время вышло (20 минут). Экзамен не сдан.");
+      if (timeLeft <= 0) finishQuiz(false, "Время вышло (20 минут).");
     }, 1000);
+  }
+
+  function renderProgress() {
+    const bar = document.getElementById("progress-bar");
+    bar.innerHTML = segStates.map((st, i) => {
+      let cls = "seg";
+      if (st) cls += ` ${st}`;
+      else if (i === idx) cls += " active";
+      return `<div class="${cls}"></div>`;
+    }).join("");
   }
 
   function renderQuestion() {
@@ -209,6 +659,7 @@
 
     document.getElementById("stat-progress").innerText = `${idx + 1} / ${quizList.length}`;
     document.getElementById("stat-errors").innerText = `Ошибок: ${errors}/2`;
+    renderProgress();
 
     const imgEl = document.getElementById("q-image");
     if (q.pic && q.pic.length > 0) {
@@ -227,7 +678,7 @@
     q.a.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.className = "opt-btn";
-      btn.innerText = `${i + 1}) ${opt.uk}`;
+      btn.innerHTML = `<span class="opt-num">${i + 1}</span><span>${escapeHtml(opt.uk)}</span>`;
       btn.onclick = () => selectAnswer(i, btn);
       list.appendChild(btn);
     });
@@ -244,8 +695,10 @@
     buttons[q.c].classList.add("correct");
 
     if (isCorrect) {
+      segStates[idx] = "ok";
       if (mode === "mistakes") removeMistake(q.id);
     } else {
+      segStates[idx] = "bad";
       btnEl.classList.add("wrong");
       errors++;
       addMistake(q.id);
@@ -261,10 +714,11 @@
       }
     }
 
+    renderProgress();
     document.getElementById("stat-errors").innerText = `Ошибок: ${errors}/2`;
 
     if (mode === "exam" && errors > 2) {
-      setTimeout(() => finishQuiz(false, "Допущено 3 ошибки. Экзамен не сдан."), 1500);
+      setTimeout(() => finishQuiz(false, "Допущено 3 ошибки."), 1400);
       return;
     }
 
@@ -276,7 +730,7 @@
     if (idx >= quizList.length) {
       finishQuiz(
         true,
-        mode === "exam" ? `Экзамен сдан! Допущено ошибок: ${errors} из 2.` : "Работа над ошибками завершена!"
+        mode === "exam" ? `Ошибок: ${errors} из 2 допустимых.` : "Все накопленные ошибки проработаны."
       );
     } else {
       renderQuestion();
@@ -287,28 +741,46 @@
     clearInterval(timerInterval);
     document.getElementById("screen-quiz").classList.add("hidden");
     document.getElementById("screen-result").classList.remove("hidden");
-    document.getElementById("res-title").innerText = success ? "🎉 Готово!" : "❌ Не сдан";
+
+    document.getElementById("res-icon").innerText = success ? "🎉" : "❌";
+    document.getElementById("res-title").innerText = mode === "exam"
+      ? (success ? "Экзамен сдан!" : "Экзамен не сдан")
+      : "Работа над ошибками завершена";
     document.getElementById("res-desc").innerText = desc;
+
+    const syncEl = document.getElementById("sync-status");
+    if (mode === "exam") {
+      syncEl.classList.remove("hidden");
+      sendExamResult(success);
+    } else {
+      syncEl.classList.add("hidden");
+      loadLeaderboard("lb-result");
+    }
   }
 
   function resetMistakes() {
     const btn = document.getElementById("btn-reset");
     if (!resetConfirm) {
       resetConfirm = true;
-      btn.innerText = "⚠️ Нажми ещё раз для подтверждения";
+      btn.classList.add("confirm");
+      btn.innerText = "Нажми ещё раз для сброса";
       setTimeout(() => {
         resetConfirm = false;
-        btn.innerText = "🗑 Сбросить ошибки";
+        btn.classList.remove("confirm");
+        btn.innerText = "Сбросить ошибки";
       }, 3000);
       return;
     }
     resetConfirm = false;
-    btn.innerText = "🗑 Сбросить ошибки";
+    btn.classList.remove("confirm");
+    btn.innerText = "Сбросить ошибки";
     localStorage.removeItem(STORAGE_KEY);
     updateMenuStats();
+    showToast("Список ошибок очищен");
   }
 
   updateMenuStats();
+  loadLeaderboard("lb-menu");
 </script>
 </body>
 </html>
