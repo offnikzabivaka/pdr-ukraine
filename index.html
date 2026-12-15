@@ -644,10 +644,10 @@
 
     quizStates = rawList.map(q => ({
       q,
-      options: shuffle(q.a.map((opt, origIdx) => ({
+      options: q.a.map((opt, origIdx) => ({
         opt,
         isCorrect: origIdx === q.c
-      }))),
+      })),
       selectedIdx: null,
       status: ""
     }));
