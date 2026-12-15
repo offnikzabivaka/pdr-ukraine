@@ -1,3 +1,4 @@
+Переключаться между вопросами можно нажатием на полоски прогресса сверху или кнопками «← Назад» / «Пропустить →» внизу. Полоска текущего вопроса всегда подсвечивается оранжевым, неверные ответы — красным, верные — зелёным.
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -210,7 +211,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       font-size: 13.5px;
       font-weight: 500;
     }
@@ -226,14 +227,19 @@
     .progress-segments {
       display: flex;
       gap: 3px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+    .seg-hit {
+      flex: 1;
+      padding: 6px 0;
+      cursor: pointer;
     }
     .seg {
-      height: 4px;
-      flex: 1;
-      border-radius: 2px;
+      height: 5px;
+      width: 100%;
+      border-radius: 3px;
       background: var(--border);
-      transition: background 0.2s;
+      transition: background 0.15s;
     }
     .seg.active { background: var(--accent); }
     .seg.ok { background: var(--green); }
@@ -271,6 +277,7 @@
       align-items: flex-start;
       transition: border-color 0.15s, background 0.15s;
     }
+    .opt-btn.locked { cursor: default; }
     .opt-num {
       width: 22px;
       height: 22px;
@@ -302,8 +309,29 @@
       line-height: 1.5;
       color: #d6d3cb;
     }
-    .next-btn {
-      width: 100%;
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .nav-prev {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-prev:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .nav-next {
+      flex: 2;
       background: var(--accent);
       color: #fff;
       border: none;
@@ -312,7 +340,11 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 14px;
+    }
+    .nav-next.skip {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .result-hero {
@@ -389,7 +421,11 @@
     <div id="q-text" class="q-text"></div>
     <div id="options-list"></div>
     <div id="explanation-box" class="explanation hidden"></div>
-    <button id="btn-next" class="next-btn hidden" onclick="nextQuestion()">Следующий вопрос →</button>
+
+    <div class="nav-row">
+      <button id="btn-prev" class="nav-prev" onclick="prevQuestion()">← Назад</button>
+      <button id="btn-next" class="nav-next skip" onclick="nextQuestion()">Пропустить →</button>
+    </div>
   </div>
 
   <div id="screen-result" class="hidden">
@@ -449,11 +485,10 @@
   const questionMap = new Map(allQuestions.map(q => [q.id, q]));
 
   let mode = "exam";
-  let quizList = [];
-  let segStates = [];
+  let quizStates = [];
   let idx = 0;
   let errors = 0;
-  let answered = false;
+  let quizLocked = false;
   let timeLeft = 20 * 60;
   let timerInterval = null;
   let resetConfirm = false;
@@ -599,19 +634,29 @@
 
   function startQuiz(selectedMode) {
     mode = selectedMode;
-    quizList = mode === "exam"
+    const rawList = mode === "exam"
       ? buildExamQuestions()
       : shuffle(getMistakeIds().map(id => questionMap.get(id)).filter(Boolean));
 
-    if (!quizList.length) {
+    if (!rawList.length) {
       showToast(mode === "exam" ? "База вопросов не загружена" : "Список ошибок пока пуст");
       return;
     }
 
+    quizStates = rawList.map(q => ({
+      q,
+      options: shuffle(q.a.map((opt, origIdx) => ({
+        opt,
+        isCorrect: origIdx === q.c
+      }))),
+      selectedIdx: null,
+      status: ""
+    }));
+
     idx = 0;
     errors = 0;
+    quizLocked = false;
     timeLeft = 20 * 60;
-    segStates = new Array(quizList.length).fill("");
 
     document.getElementById("screen-menu").classList.add("hidden");
     document.getElementById("screen-result").classList.add("hidden");
@@ -644,20 +689,41 @@
 
   function renderProgress() {
     const bar = document.getElementById("progress-bar");
-    bar.innerHTML = segStates.map((st, i) => {
+    bar.innerHTML = quizStates.map((st, i) => {
       let cls = "seg";
-      if (st) cls += ` ${st}`;
-      else if (i === idx) cls += " active";
-      return `<div class="${cls}"></div>`;
+      if (i === idx) cls += " active";
+      else if (st.status) cls += ` ${st.status}`;
+      return `<div class="seg-hit" onclick="goToQuestion(${i})"><div class="${cls}"></div></div>`;
     }).join("");
   }
 
-  function renderQuestion() {
-    answered = false;
-    window.scrollTo(0, 0);
-    const q = quizList[idx];
+  function updateNavButtons() {
+    const prevBtn = document.getElementById("btn-prev");
+    const nextBtn = document.getElementById("btn-next");
+    const item = quizStates[idx];
+    const allAnswered = quizStates.every(s => s.selectedIdx !== null);
 
-    document.getElementById("stat-progress").innerText = `${idx + 1} / ${quizList.length}`;
+    prevBtn.disabled = idx === 0;
+
+    if (allAnswered) {
+      nextBtn.innerText = "Завершить →";
+      nextBtn.classList.remove("skip");
+    } else if (item.selectedIdx === null) {
+      nextBtn.innerText = "Пропустить →";
+      nextBtn.classList.add("skip");
+    } else {
+      nextBtn.innerText = "Следующий →";
+      nextBtn.classList.remove("skip");
+    }
+  }
+
+  function renderQuestion() {
+    window.scrollTo(0, 0);
+    const item = quizStates[idx];
+    const q = item.q;
+    const isAnswered = item.selectedIdx !== null;
+
+    document.getElementById("stat-progress").innerText = `${idx + 1} / ${quizStates.length}`;
     document.getElementById("stat-errors").innerText = `Ошибок: ${errors}/2`;
     renderProgress();
 
@@ -670,75 +736,107 @@
     }
 
     document.getElementById("q-text").innerText = q.q.uk;
-    document.getElementById("explanation-box").classList.add("hidden");
-    document.getElementById("btn-next").classList.add("hidden");
+
+    const expEl = document.getElementById("explanation-box");
+    expEl.classList.add("hidden");
 
     const list = document.getElementById("options-list");
     list.innerHTML = "";
-    q.a.forEach((opt, i) => {
+    const correctIdx = item.options.findIndex(o => o.isCorrect);
+
+    item.options.forEach((optObj, i) => {
       const btn = document.createElement("button");
       btn.className = "opt-btn";
-      btn.innerHTML = `<span class="opt-num">${i + 1}</span><span>${escapeHtml(opt.uk)}</span>`;
-      btn.onclick = () => selectAnswer(i, btn);
+      if (isAnswered) {
+        btn.classList.add("locked");
+        if (i === correctIdx) btn.classList.add("correct");
+        if (i === item.selectedIdx && i !== correctIdx) btn.classList.add("wrong");
+      } else {
+        btn.onclick = () => selectAnswer(i);
+      }
+      btn.innerHTML = `<span class="opt-num">${i + 1}</span><span>${escapeHtml(optObj.opt.uk)}</span>`;
       list.appendChild(btn);
     });
-  }
 
-  function selectAnswer(optIdx, btnEl) {
-    if (answered) return;
-    answered = true;
-
-    const q = quizList[idx];
-    const isCorrect = optIdx === q.c;
-    const buttons = document.querySelectorAll(".opt-btn");
-
-    buttons[q.c].classList.add("correct");
-
-    if (isCorrect) {
-      segStates[idx] = "ok";
-      if (mode === "mistakes") removeMistake(q.id);
-    } else {
-      segStates[idx] = "bad";
-      btnEl.classList.add("wrong");
-      errors++;
-      addMistake(q.id);
-
-      const wrongHint = q.a[optIdx]?.w?.uk ? formatExplanation(q.a[optIdx].w.uk) : "";
+    if (isAnswered && item.status === "bad") {
+      const chosen = item.options[item.selectedIdx];
+      const wrongHint = chosen?.opt?.w?.uk ? formatExplanation(chosen.opt.w.uk) : "";
       const mainExp = q.e?.uk ? formatExplanation(q.e.uk) : "";
       const fullExp = [wrongHint, mainExp].filter(Boolean).join("<br><br>");
-
       if (fullExp) {
-        const expEl = document.getElementById("explanation-box");
         expEl.innerHTML = fullExp;
         expEl.classList.remove("hidden");
       }
     }
 
-    renderProgress();
-    document.getElementById("stat-errors").innerText = `Ошибок: ${errors}/2`;
+    updateNavButtons();
+  }
 
-    if (mode === "exam" && errors > 2) {
-      setTimeout(() => finishQuiz(false, "Допущено 3 ошибки."), 1400);
-      return;
+  function selectAnswer(optIdx) {
+    if (quizLocked) return;
+    const item = quizStates[idx];
+    if (item.selectedIdx !== null) return;
+
+    item.selectedIdx = optIdx;
+    const chosen = item.options[optIdx];
+    const isCorrect = chosen.isCorrect;
+
+    if (isCorrect) {
+      item.status = "ok";
+      if (mode === "mistakes") removeMistake(item.q.id);
+    } else {
+      item.status = "bad";
+      errors++;
+      addMistake(item.q.id);
     }
 
-    document.getElementById("btn-next").classList.remove("hidden");
+    renderQuestion();
+
+    if (mode === "exam" && errors > 2) {
+      quizLocked = true;
+      setTimeout(() => finishQuiz(false, "Допущено 3 ошибки."), 1400);
+    }
+  }
+
+  function goToQuestion(targetIdx) {
+    if (quizLocked) return;
+    if (targetIdx < 0 || targetIdx >= quizStates.length) return;
+    idx = targetIdx;
+    renderQuestion();
+  }
+
+  function prevQuestion() {
+    if (quizLocked || idx <= 0) return;
+    idx--;
+    renderQuestion();
   }
 
   function nextQuestion() {
-    idx++;
-    if (idx >= quizList.length) {
+    if (quizLocked) return;
+    const total = quizStates.length;
+    const allAnswered = quizStates.every(s => s.selectedIdx !== null);
+
+    if (allAnswered) {
       finishQuiz(
         true,
         mode === "exam" ? `Ошибок: ${errors} из 2 допустимых.` : "Все накопленные ошибки проработаны."
       );
-    } else {
-      renderQuestion();
+      return;
+    }
+
+    for (let step = 1; step <= total; step++) {
+      const candidate = (idx + step) % total;
+      if (quizStates[candidate].selectedIdx === null) {
+        idx = candidate;
+        renderQuestion();
+        return;
+      }
     }
   }
 
   function finishQuiz(success, desc) {
     clearInterval(timerInterval);
+    quizLocked = false;
     document.getElementById("screen-quiz").classList.add("hidden");
     document.getElementById("screen-result").classList.remove("hidden");
 
@@ -784,3 +882,4 @@
 </script>
 </body>
 </html>
+
